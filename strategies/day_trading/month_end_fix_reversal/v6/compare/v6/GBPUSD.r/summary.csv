@@ -1,0 +1,28 @@
+metric,value
+Total Net Profit,86.99
+Balance Drawdown Absolute,7.64
+Equity Drawdown Absolute,10.31
+Balance Drawdown Maximal,10.82 (1.45%)
+Equity Drawdown Maximal,18.55 (2.46%)
+Balance Drawdown Relative,1.45% (10.82)
+Equity Drawdown Relative,2.46% (18.55)
+Profit Factor,2.22
+Expected Payoff,1.93
+Recovery Factor,4.69
+Sharpe Ratio,57.69
+Total Trades,45
+Short Trades (won %),33 (75.76%)
+Long Trades (won %),12 (66.67%)
+Total Deals,90
+Profit Trades (% of total),33 (73.33%)
+Loss Trades (% of total),12 (26.67%)
+Largest profit trade,8.10
+Largest loss trade,-8.46
+Average profit trade,4.79
+Average loss trade,-4.93
+Maximum consecutive wins ($),7 (40.04)
+Maximum consecutive losses ($),3 (-10.26)
+Maximal consecutive profit (count),40.04 (7)
+Maximal consecutive loss (count),-10.26 (3)
+Average consecutive wins,4
+Average consecutive losses,2

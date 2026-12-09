@@ -605,3 +605,19 @@ Compiled clean, 0 errors/0 warnings, first attempt. Bug-fix patch on v3.
   text that holds literal backslashes (MQL5 `"\n"` strings, config.ini
   `Expert=` paths), build them in Python with `chr(92)` and assert the
   match count, and diff afterwards.
+
+## gotobi v2 live — 50-lot order from an unloaded tick value (2026-11-13)
+On the live Linux server (2026-11-10 00:45 UTC) gotobi v2's first entry tick
+sent a 50.00-lot sell (the broker's SYMBOL_VOLUME_MAX); the broker rejected it
+for no money and the next tick sent the right 0.08 lots. The tick value
+(profit converted to the AUD account currency) wasn't usable on that first
+tick, so `risk / (sl * tickValue/tickSize)` blew up and `MathMin(maxLot, lots)`
+turned it into the broker max. OrderCalcMargin passed too. The Strategy Tester
+never shows this (tick values are always loaded there). Rule for every EA that
+sizes by risk: reject the tick if tick value/size/step <= 0, cross-check the
+planned lots with `OrderCalcProfit()` to the stop (must be a real loss <= risk
+× 1.10), require `OrderCalcMargin() > 0`, and add a hard `InpMaxLots` cap.
+Never let a bad number clamp UP to SYMBOL_VOLUME_MAX. See gotobi v3.
+It repeated on every gotobi day in Nov 2026 (10/20/25/30), so on the Linux
+server it's systematic, not a restart fluke. month_end_fix_reversal v6 got
+the same checks plus a 60s retry, because it only gets one entry attempt a day.

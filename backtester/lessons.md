@@ -187,3 +187,11 @@ process then exited by itself. Fix: after each leg, poll `tasklist` until
 terminal64.exe is gone (up to ~120s), and only then run the
 "is anything else running?" check for the next launch. A terminal that is
 still there after that wait is a real foreign or hung instance.
+
+## Timed-out run's report gets picked up by the next run (2026-12-08)
+month_end_fix_reversal M15, Model=4, 2020-2026 takes ~93 min per run; `--timeout 5400`
+(90 min) cut three runs off. The terminal kept running after the timeout and wrote its
+report later, so the *next* run of the same version moved that stale report (EURUSD)
+into its own folder (GBPUSD). Always check the report's Symbol/Period header, give
+long runs `--timeout 9000`, and delete the leftover `EAFactory_<name>_<ver>_report.htm`
+in the data folder before re-running.

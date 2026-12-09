@@ -319,3 +319,19 @@ Windows server keeps trading until the user switches over.
   writes `MQL5/Files/EAFactory_status.json` every 60 s. `/trading-report` on the
   dev PC reads it, together with the MT5 logs and systemd, over SSH. The server is
   managed from the dev PC; no Claude runs on the server.
+
+## 2026-12-09 — gotobi v3 + month_end v6 swapped in on the Linux server; LiveUpdate loop
+- Swap done per LINUX_SERVER.md: copy .ex5 + .mq5 (sha256 checked), `~/stop-mt5.sh`,
+  `setup_charts.py`, then put `[Experts] Enabled=1/Account=1/Profile=1` back (the
+  script forces Algo OFF), `sudo -n systemctl start mt5`. 0 positions before the swap.
+- The restart hit a pending LiveUpdate (build 6380, downloaded 2026-12-06), which
+  **loops under systemd** and, run by hand, asks for a Windows admin login. MT5 was down
+  ~8 minutes. Fix: stop the service, move `liveupdate/mt5clw64.*` aside, start again.
+  Before any planned restart, check `liveupdate/` for an `mt5clw64.*` file and move it
+  aside first; after any restart, confirm `Experts ... loaded successfully` in the log.
+- `MQL5/logs/` can be empty for a while after a start (MT5 flushes the EA log later);
+  check the terminal log (`~/mt5log.sh`) for `loaded successfully` instead.
+- Same day, user approved: `server/linux/start-mt5.sh` (installed as `~/start-mt5.sh`,
+  old copy `~/start-mt5.sh.bak-1209`) now moves `liveupdate/mt5clw64.*` to
+  `~/mt5-updates-held/` before launching, so restarts can't loop on an update.
+  Tested on a fake folder; it takes effect from the next MT5 start.

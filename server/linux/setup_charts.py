@@ -30,10 +30,11 @@ COMMON_INI = MT5 / "Config/common.ini"
 CHARTS = [
     {
         "symbol": "USDJPY.r",
-        "src": "strategies/day_trading/gotobi/v2/strategy.mq5",
-        "ex5": r"Experts\EAFactory\gotobi\v2\strategy.ex5",
+        "src": "strategies/day_trading/gotobi/v3/strategy.mq5",
+        "ex5": r"Experts\EAFactory\gotobi\v3\strategy.ex5",
         "overrides": {
             "InpRiskPercent": "2.0",
+            "InpMaxLots": "2.0",
             "MagicNumber": "20260030",
             "InpAllowLiveAccount": "true",
             "InpValidatedSymbols": "USDJPY,USDJPY.r,EURJPY.r,GBPJPY.r",
@@ -41,10 +42,12 @@ CHARTS = [
     },
     {
         "symbol": "EURUSD.r",
-        "src": "strategies/day_trading/month_end_fix_reversal/v5/strategy.mq5",
-        "ex5": r"Experts\EAFactory\month_end_fix_reversal\v5\strategy.ex5",
+        "src": "strategies/day_trading/month_end_fix_reversal/v6/strategy.mq5",
+        "ex5": r"Experts\EAFactory\month_end_fix_reversal\v6\strategy.ex5",
         "overrides": {
             "RiskPercent": "1.0",
+            "InpMaxLots": "2.0",
+            "InpSizingRetrySeconds": "60",
             "MagicNumber": "20260090",
             "InpAllowLiveAccount": "true",
             "InpDstMismatchShift": "true",
@@ -53,10 +56,12 @@ CHARTS = [
     },
     {
         "symbol": "GBPUSD.r",
-        "src": "strategies/day_trading/month_end_fix_reversal/v5/strategy.mq5",
-        "ex5": r"Experts\EAFactory\month_end_fix_reversal\v5\strategy.ex5",
+        "src": "strategies/day_trading/month_end_fix_reversal/v6/strategy.mq5",
+        "ex5": r"Experts\EAFactory\month_end_fix_reversal\v6\strategy.ex5",
         "overrides": {
             "RiskPercent": "1.0",
+            "InpMaxLots": "2.0",
+            "InpSizingRetrySeconds": "60",
             "MagicNumber": "20260090",
             "InpAllowLiveAccount": "true",
             "InpDstMismatchShift": "true",

@@ -277,9 +277,9 @@ profile and forces Algo Trading off (`[Experts] Enabled=0`):
 
 | Chart | EA | Inputs changed from repo defaults |
 |---|---|---|
-| USDJPY.r M15 | gotobi v2 | InpRiskPercent=2.0, MagicNumber=20260030, InpAllowLiveAccount=true, InpValidatedSymbols=USDJPY,USDJPY.r,EURJPY.r,GBPJPY.r |
-| EURUSD.r M15 | month_end_fix_reversal v5 | RiskPercent=1.0, MagicNumber=20260090, InpAllowLiveAccount=true (InpMaxMarginUsePercent=90 default) |
-| GBPUSD.r M15 | month_end_fix_reversal v5 | same as EURUSD.r |
+| USDJPY.r M15 | gotobi v3 (since 2026-12-09) | InpRiskPercent=2.0, InpMaxLots=2.0, MagicNumber=20260030, InpAllowLiveAccount=true, InpValidatedSymbols=USDJPY,USDJPY.r,EURJPY.r,GBPJPY.r |
+| EURUSD.r M15 | month_end_fix_reversal v6 (since 2026-12-09) | RiskPercent=1.0, InpMaxLots=2.0, InpSizingRetrySeconds=60, MagicNumber=20260090, InpAllowLiveAccount=true (InpMaxMarginUsePercent=90 default) |
+| GBPUSD.r M15 | month_end_fix_reversal v6 | same as EURUSD.r |
 | EURUSD.r M15 (chart04) | account_reporter v1 (read-only, never trades) | none; writes `MQL5/Files/EAFactory_status.json` for `/trading-report` (added 2026-11-08) |
 
 month_end v5 (margin fit) was deployed on the Windows server on 2026-10-31 but
@@ -295,6 +295,21 @@ To stop MT5 cleanly, run **`~/stop-mt5.sh`** (from `server/linux/stop-mt5.sh`). 
 Start again with `sudo -n systemctl start mt5`.
 
 The old way was `systemctl stop` straight after `taskkill`. On 2026-11-08 it killed MT5 mid-save and left `chart01.chr` at 0 bytes, so gotobi did not load until the charts were rebuilt. `setup_charts.py` now takes its template from the first intact chart file, so a 0-byte file can't break it. When checking whether MT5 is running, use `pgrep -f 'terminal6[4]\.exe'`: the `[4]` stops pgrep from matching its own SSH command line.
+
+**MT5 LiveUpdate under Wine loops (found 2026-12-09).** MT5 downloads new builds
+by itself into `~/.mt5/drive_c/users/trader/AppData/Roaming/MetaQuotes/Terminal/<id>/liveupdate/mt5clw64.<build>`
+and installs them on the next start. Under the `mt5` service this loops: the
+terminal starts the updater and exits, systemd kills the updater and restarts
+the terminal 20 s later, again and again (log: `LiveUpdate start ...` then
+`Terminal exit with code 0` every ~26 s). Run outside systemd, the updater asks
+for a Windows admin user name and password, which Wine doesn't have. Fix used:
+`sudo -n systemctl stop mt5`, move `mt5clw64.*` out of `liveupdate/` (build 6380 is
+held at `~/mt5clw64.6380.held`), `sudo -n systemctl start mt5`. MT5 then starts on
+its current build (6308). **Guard (installed 2026-12-09):** `start-mt5.sh` now moves any
+`liveupdate/mt5clw64.*` into `~/mt5-updates-held/` before starting MT5, so restarts
+(including the Saturday 06:00 UTC reboot) start on the current build instead of
+looping. MT5 therefore never updates itself here; to take a new build, install it
+by hand on the VNC desktop. Still check `loaded successfully` after every restart.
 
 `setup_charts.py --reporter-only` adds or refreshes only chart04 (account_reporter). It leaves charts 01–03 and Algo Trading untouched.
 
